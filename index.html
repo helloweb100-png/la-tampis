@@ -87,6 +87,7 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
       <path d="M18 9q-4-10 3-10 3-5 8 0 6-2 5 6-1 4-6 4h-6z" fill="#FFD21F" stroke="#071C4D" stroke-width="1.3" stroke-linejoin="round"/>
       <g class="eye"><circle cx="14" cy="17" r="3" fill="#fff"/><circle cx="13.3" cy="17" r="1.4" fill="#071C4D"/></g>
     </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></symbol>
     <symbol id="wv" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60C120 20 240 20 360 60S600 100 720 60 960 20 1080 60s240 40 360 0V120H0z"/></symbol>
   </defs>
 </svg>
@@ -121,6 +122,7 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
     </a>
     <nav class="nav" aria-label="Principal">
       <a href="#productos">Productos</a>
+      <a href="#pedido">Menú</a>
       <a href="#mayoreo">Mayoreo</a>
       <a href="#sucursales">Sucursales</a>
       <a href="#preguntas">Preguntas</a>
@@ -138,11 +140,12 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
   <div class="menu-bub" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <nav aria-label="Menú móvil">
     <a href="#productos" style="--i:0">Productos</a>
-    <a href="#mayoreo" style="--i:1">Mayoreo</a>
-    <a href="#galeria" style="--i:2">Galería</a>
-    <a href="#sucursales" style="--i:3">Sucursales</a>
-    <a href="#preguntas" style="--i:4">Preguntas</a>
-    <a href="#contacto" style="--i:5">Contacto</a>
+    <a href="#pedido" style="--i:1">Menú</a>
+    <a href="#mayoreo" style="--i:2">Mayoreo</a>
+    <a href="#galeria" style="--i:3">Galería</a>
+    <a href="#sucursales" style="--i:4">Sucursales</a>
+    <a href="#preguntas" style="--i:5">Preguntas</a>
+    <a href="#contacto" style="--i:6">Contacto</a>
   </nav>
 </div>
 
@@ -160,6 +163,13 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
     <svg aria-hidden="true"><use href="#i-wa"/></svg>
   </a>
 </div>
+
+<!-- Barra del pedido (móvil) y fondo del cajón -->
+<button class="mn-bar" id="mn-bar" type="button" aria-controls="mn-cart" aria-expanded="false">
+  <span class="mn-bar-l"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span id="mn-bar-n">0 productos</span></span>
+  <span class="mn-bar-go">Ver pedido</span>
+</button>
+<div class="mn-bd" id="mn-bd" aria-hidden="true"></div>
 
 <main id="top">
 
@@ -324,6 +334,130 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
           <a class="btn btn-sun btn-sm" data-wa="Hola, me interesa un pescado o marisco de La Tampi's y no lo vi en la página." href="#contacto"><span>Pregúntame por mi pescado</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S5b · MENÚ DE PEDIDO (carrito → WhatsApp) =================
+     Para agregar, quitar o renombrar productos basta editar los <li class="mn-i"> de abajo.
+     Si un producto tiene presentaciones, van en data-o separadas por "|" (el script crea un botón por cada una). -->
+<section class="mn" id="pedido" aria-labelledby="mn-t">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow rv">Menú</p>
+      <h2 id="mn-t" class="rv" style="--d:.08s">Arma tu pedido.</h2>
+      <p class="rv" style="--d:.16s">Elige lo que se te antoje, agrégalo a tu pedido y mándalo por WhatsApp. Te respondemos con disponibilidad y precio.</p>
+    </header>
+
+    <div class="mn-tabs rv" style="--d:.2s" role="group" aria-label="Filtrar el menú por tipo">
+      <button class="mn-tab" type="button" data-f="all" aria-pressed="true">Todo</button>
+      <button class="mn-tab" type="button" data-f="pescados" aria-pressed="false">Pescados</button>
+      <button class="mn-tab" type="button" data-f="filetes" aria-pressed="false">Filetes y salmón</button>
+      <button class="mn-tab" type="button" data-f="camaron" aria-pressed="false">Camarón</button>
+      <button class="mn-tab" type="button" data-f="jaiba" aria-pressed="false">Jaiba y pulpo</button>
+      <button class="mn-tab" type="button" data-f="moluscos" aria-pressed="false">Almeja y ostión</button>
+      <button class="mn-tab" type="button" data-f="surimi" aria-pressed="false">Surimi y bacalao</button>
+    </div>
+
+    <div class="mn-grid">
+      <div class="mn-list" id="mn-list">
+
+        <div class="mn-g" data-g="pescados">
+          <h3>Pescados</h3>
+          <ul class="mn-ul">
+            <li class="mn-i"><span class="mn-nm">Mojarra mediana</span></li>
+            <li class="mn-i"><span class="mn-nm">Mojarra grande</span></li>
+            <li class="mn-i"><span class="mn-nm">Sierra</span></li>
+            <li class="mn-i"><span class="mn-nm">Pescado para caldo</span></li>
+            <li class="mn-i"><span class="mn-nm">Huachinango entero</span></li>
+            <li class="mn-i"><span class="mn-nm">Robalo entero</span></li>
+            <li class="mn-i"><span class="mn-nm">Cabeza de robalo</span></li>
+          </ul>
+        </div>
+
+        <div class="mn-g" data-g="filetes">
+          <h3>Filetes y salmón</h3>
+          <ul class="mn-ul">
+            <li class="mn-i" data-o="5-7|3-5"><span class="mn-nm">Filete de tilapia 100%</span><span class="mn-sub">5-7 y 3-5</span></li>
+            <li class="mn-i"><span class="mn-nm">Filete de basa 100%</span></li>
+            <li class="mn-i"><span class="mn-nm">Filete de cazón</span></li>
+            <li class="mn-i"><span class="mn-nm">Filete de mero</span></li>
+            <li class="mn-i"><span class="mn-nm">Lomo de salmón chileno</span></li>
+            <li class="mn-i"><span class="mn-nm">Posta de salmón chileno</span></li>
+            <li class="mn-i"><span class="mn-nm">Medallón de atún nacional</span></li>
+          </ul>
+        </div>
+
+        <div class="mn-g" data-g="camaron">
+          <h3>Camarón</h3>
+          <ul class="mn-ul">
+            <li class="mn-i"><span class="mn-nm">Camarón para coctel</span></li>
+            <li class="mn-i" data-o="Mediano|Grande"><span class="mn-nm">Camarón cristal</span><span class="mn-sub">mediano y grande</span></li>
+            <li class="mn-i"><span class="mn-nm">Camarón cristal sin cabeza</span></li>
+            <li class="mn-i" data-o="Chico|Mediano|Grande"><span class="mn-nm">Camarón seco</span><span class="mn-sub">chico, mediano y grande</span></li>
+          </ul>
+        </div>
+
+        <div class="mn-g" data-g="jaiba">
+          <h3>Jaiba, pulpo y calamar</h3>
+          <ul class="mn-ul">
+            <li class="mn-i"><span class="mn-nm">Jaiba entera</span></li>
+            <li class="mn-i"><span class="mn-nm">Pulpa de jaiba</span></li>
+            <li class="mn-i" data-o="1-2|2-4"><span class="mn-nm">Pulpo crudo</span><span class="mn-sub">1-2 y 2-4</span></li>
+            <li class="mn-i"><span class="mn-nm">Pulpo cocido</span></li>
+            <li class="mn-i"><span class="mn-nm">Calamar rojo cocido</span></li>
+            <li class="mn-i"><span class="mn-nm">Calamar blanco cocido</span></li>
+          </ul>
+        </div>
+
+        <div class="mn-g" data-g="moluscos">
+          <h3>Almeja, ostión y caracol</h3>
+          <ul class="mn-ul">
+            <li class="mn-i"><span class="mn-nm">Almeja gallo</span></li>
+            <li class="mn-i"><span class="mn-nm">Almeja chirla</span></li>
+            <li class="mn-i"><span class="mn-nm">Almeja viva</span></li>
+            <li class="mn-i"><span class="mn-nm">Pata de mula</span></li>
+            <li class="mn-i"><span class="mn-nm">Mejillón chileno</span></li>
+            <li class="mn-i" data-o="En bolsa|En frasco"><span class="mn-nm">Ostión</span><span class="mn-sub">en bolsa y en frasco</span></li>
+            <li class="mn-i"><span class="mn-nm">Caracol chivo</span></li>
+            <li class="mn-i"><span class="mn-nm">Caracol burro</span></li>
+          </ul>
+        </div>
+
+        <div class="mn-g" data-g="surimi">
+          <h3>Surimi, bacalao y más</h3>
+          <ul class="mn-ul">
+            <li class="mn-i"><span class="mn-nm">Surimi americano</span></li>
+            <li class="mn-i"><span class="mn-nm">Surimi económico</span></li>
+            <li class="mn-i"><span class="mn-nm">Nuggets de pescado</span></li>
+            <li class="mn-i"><span class="mn-nm">Marlín ahumado</span></li>
+            <li class="mn-i"><span class="mn-nm">Bacalao desmenuzado seco</span></li>
+            <li class="mn-i"><span class="mn-nm">Bacalao entero seco</span></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Tu pedido: panel fijo en escritorio, cajón en móvil -->
+      <aside class="mn-cart" id="mn-cart" aria-labelledby="mn-cart-t">
+        <div class="mn-cart-h">
+          <h3 id="mn-cart-t" tabindex="-1">Tu pedido <span class="mn-cnt" id="mn-cnt" aria-live="polite">0</span></h3>
+          <button class="mn-x" id="mn-x" type="button" aria-label="Cerrar tu pedido">×</button>
+        </div>
+        <div class="mn-cart-b">
+          <p class="mn-empty" id="mn-empty">Aún no agregas nada. Toca <b>+ Agregar</b> en lo que quieras y aquí se arma tu pedido.</p>
+          <ul class="mn-lines" id="mn-lines"></ul>
+          <div class="mn-fields" id="mn-fields" hidden>
+            <div class="fld fld-sel"><select id="p-sucursal" name="sucursal"><option>La más cercana</option><option>Central de Abastos Tecámac</option><option>Actopan</option><option>Felipe Villanueva, Tecámac</option><option>Tizayuca</option></select><label for="p-sucursal">Sucursal preferida</label></div>
+            <div class="fld"><textarea id="p-notas" name="comentarios" rows="2" placeholder=" "></textarea><label for="p-notas">Comentarios (opcional)</label></div>
+          </div>
+        </div>
+        <div class="mn-cart-f">
+          <a class="btn btn-red btn-lg mn-send is-off" id="mn-send" href="#pedido" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>Enviar pedido por WhatsApp</span></a>
+          <button class="mn-clear" id="mn-clear" type="button" hidden>Vaciar pedido</button>
+          <p class="mn-hint">Las cantidades, el precio y la disponibilidad los confirmamos contigo por WhatsApp.</p>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
@@ -546,7 +680,7 @@ setTimeout(function(){ if(!window.__tampis) h.classList.remove('js'); },4500);
       </div>
       <nav class="ft-c" aria-label="Pie de página">
         <h3>Navegación</h3>
-        <a href="#productos">Productos</a><a href="#mayoreo">Mayoreo</a><a href="#galeria">Galería</a><a href="#sucursales">Sucursales</a><a href="#preguntas">Preguntas</a>
+        <a href="#productos">Productos</a><a href="#pedido">Menú</a><a href="#mayoreo">Mayoreo</a><a href="#galeria">Galería</a><a href="#sucursales">Sucursales</a><a href="#preguntas">Preguntas</a>
       </nav>
       <div class="ft-c">
         <h3>Sucursales</h3>

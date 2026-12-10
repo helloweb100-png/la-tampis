@@ -212,7 +212,7 @@ const WHATSAPP_NUMERO = "527712422763";
   const hudMarks = $('#hud-marks');
   if (hudMarks) for (let i = 0; i < 18; i++) hudMarks.appendChild(document.createElement('i'));
   const hudSecs = [
-    ['inicio', 'Superficie'], ['productos', 'Arrecife'], ['mayoreo', 'Mayoreo'],
+    ['inicio', 'Superficie'], ['productos', 'Arrecife'], ['pedido', 'Menú'], ['mayoreo', 'Mayoreo'],
     ['galeria', 'Galería'], ['sucursales', 'Sucursales'], ['contacto', 'Contacto']
   ].map(([id, name]) => ({ el: document.getElementById(id), name })).filter((s) => s.el);
   let lastScrollY = 0;
@@ -873,6 +873,217 @@ const WHATSAPP_NUMERO = "527712422763";
       if (!w) window.location.href = waUrl(msg);
       setTimeout(() => { ok.textContent = ''; }, 6000);
     });
+  });
+
+  /* ---------------------------------------------------------------
+     S5b · Menú de pedido (carrito) → WhatsApp
+     Los productos viven en el HTML (#pedido .mn-i); aquí solo se les
+     agregan los botones, se lleva la cuenta y se arma el mensaje.
+     --------------------------------------------------------------- */
+  safe(() => {
+    const sec = $('#pedido');
+    const cartEl = $('#mn-cart'), linesEl = $('#mn-lines'), sendEl = $('#mn-send');
+    if (!sec || !cartEl || !linesEl || !sendEl) return;
+    const emptyEl = $('#mn-empty'), fieldsEl = $('#mn-fields'), clearEl = $('#mn-clear');
+    const countEl = $('#mn-cnt'), titleEl = $('#mn-cart-t'), closeEl = $('#mn-x');
+    const barEl = $('#mn-bar'), barN = $('#mn-bar-n'), bdEl = $('#mn-bd');
+    const sucEl = $('#p-sucursal'), notesEl = $('#p-notas');
+
+    const cart = new Map();     // clave → { nombre, opcion, qty }  (en el orden en que se agregan)
+    const meta = new Map();     // clave → { nombre, opcion, li }
+    const menuQ = new Map();    // clave → contador dentro del menú
+    const cartLi = new Map();   // clave → renglón dentro de «Tu pedido»
+    const MAX = 99;
+
+    const etiqueta = (nombre, opcion) => nombre + (opcion ? ', ' + opcion : '');
+
+    const stepper = (key, label) => {
+      const q = document.createElement('div');
+      q.className = 'q';
+      q.dataset.k = key;
+      q.innerHTML = '<button type="button" class="q-m" data-d="-1"><span aria-hidden="true">−</span></button>' +
+        '<output class="q-n">0</output>' +
+        '<button type="button" class="q-p" data-d="1"><span aria-hidden="true">+</span><span class="q-t" aria-hidden="true">Agregar</span></button>';
+      $('.q-m', q).setAttribute('aria-label', 'Quitar uno: ' + label);
+      $('.q-p', q).setAttribute('aria-label', 'Agregar: ' + label);
+      return q;
+    };
+    const paint = (q, qty) => {
+      q.classList.toggle('has', qty > 0);
+      $('.q-n', q).textContent = qty;
+    };
+
+    /* 1 · Botones en cada producto (uno por presentación si trae data-o) */
+    $$('.mn-i', sec).forEach((li, idx) => {
+      const nm = $('.mn-nm', li);
+      if (!nm) return;
+      const nombre = nm.textContent.trim();
+      const sub = $('.mn-sub', li);
+      if (sub) sub.remove();
+      const opts = li.dataset.o ? li.dataset.o.split('|') : [''];
+      const ls = document.createElement('div');
+      ls.className = 'mn-ls';
+      opts.forEach((o) => {
+        const key = idx + (o ? '|' + o : '');
+        const ln = document.createElement('div');
+        ln.className = 'mn-ln';
+        if (o) {
+          const s = document.createElement('span');
+          s.className = 'mn-ol';
+          s.textContent = o;
+          ln.appendChild(s);
+        }
+        const q = stepper(key, etiqueta(nombre, o));
+        ln.appendChild(q);
+        ls.appendChild(ln);
+        menuQ.set(key, q);
+        meta.set(key, { nombre, opcion: o, li });
+      });
+      if (opts.length > 1) li.classList.add('mn-multi');
+      li.appendChild(ls);
+    });
+
+    /* 2 · Mensaje de WhatsApp */
+    const mensaje = () => {
+      let m = "Hola, quiero hacer un pedido en La Tampi's:\n\n";
+      cart.forEach((l) => { m += `• ${l.qty} × ${l.nombre}${l.opcion ? ' (' + l.opcion + ')' : ''}\n`; });
+      m += `\nSucursal preferida: ${sucEl ? sucEl.value : 'La más cercana'}`;
+      const nota = notesEl ? notesEl.value.trim() : '';
+      if (nota) m += `\nComentarios: ${nota}`;
+      return m;
+    };
+    sendEl.target = '_blank';
+    sendEl.rel = 'noopener';
+    const updateHref = () => { if (cart.size) sendEl.href = waUrl(mensaje()); };
+
+    /* 3 · Pintar el estado */
+    const summary = () => {
+      const n = cart.size;
+      root.classList.toggle('has-cart', n > 0);
+      emptyEl.hidden = n > 0;
+      fieldsEl.hidden = n === 0;
+      clearEl.hidden = n === 0;
+      countEl.textContent = n;
+      barN.textContent = n === 1 ? '1 producto' : n + ' productos';
+      sendEl.classList.toggle('is-off', n === 0);
+      sendEl.setAttribute('aria-disabled', String(n === 0));
+      if (n) updateHref(); else sendEl.href = '#pedido';
+    };
+    const cartLine = (key, m) => {
+      const li = document.createElement('li');
+      li.className = 'mn-cl';
+      const info = document.createElement('div');
+      info.className = 'mn-cn';
+      const b = document.createElement('b');
+      b.textContent = m.nombre;
+      info.appendChild(b);
+      if (m.opcion) {
+        const s = document.createElement('span');
+        s.textContent = m.opcion;
+        info.appendChild(s);
+      }
+      li.appendChild(info);
+      li.appendChild(stepper(key, etiqueta(m.nombre, m.opcion)));
+      return li;
+    };
+    const render = (key) => {
+      const l = cart.get(key);
+      const qty = l ? l.qty : 0;
+      const m = meta.get(key);
+      paint(menuQ.get(key), qty);
+      m.li.classList.toggle('on', $$('.q.has', m.li).length > 0);
+      let li = cartLi.get(key);
+      if (qty > 0 && !li) {
+        li = cartLine(key, m);
+        cartLi.set(key, li);
+        linesEl.appendChild(li);
+      } else if (qty === 0 && li) {
+        const tenia = li.contains(document.activeElement);
+        li.remove();
+        cartLi.delete(key);
+        if (tenia && titleEl) titleEl.focus({ preventScroll: true });
+      }
+      if (li && qty > 0) paint($('.q', li), qty);
+      summary();
+    };
+    const setQty = (key, qty) => {
+      const m = meta.get(key);
+      if (!m) return;
+      qty = clamp(qty, 0, MAX);
+      if (qty === 0) cart.delete(key); else cart.set(key, { nombre: m.nombre, opcion: m.opcion, qty });
+      render(key);
+    };
+
+    /* 4 · Clics en + / − (sirve para el menú y para «Tu pedido») */
+    sec.addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-m, .q-p');
+      if (!btn) return;
+      const q = btn.closest('.q');
+      const key = q.dataset.k;
+      const cur = cart.has(key) ? cart.get(key).qty : 0;
+      setQty(key, cur + Number(btn.dataset.d));
+      // si el «−» desaparece (llegó a 0), el foco pasa al «+» para no perderse
+      if (btn.classList.contains('q-m') && !cart.has(key) && q.isConnected) $('.q-p', q).focus({ preventScroll: true });
+    });
+    if (clearEl) clearEl.addEventListener('click', () => {
+      cart.clear();
+      Array.from(meta.keys()).forEach(render);
+      if (titleEl) titleEl.focus({ preventScroll: true });
+    });
+    sendEl.addEventListener('click', (e) => { if (!cart.size) e.preventDefault(); });
+    ['input', 'change'].forEach((ev) => cartEl.addEventListener(ev, (e) => {
+      if (e.target === sucEl || e.target === notesEl) updateHref();
+    }));
+
+    /* 5 · Filtros por tipo */
+    const tabs = $$('.mn-tab', sec), groups = $$('.mn-g', sec);
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+      groups.forEach((g) => { g.hidden = !(t.dataset.f === 'all' || g.dataset.g === t.dataset.f); });
+    }));
+
+    /* 6 · Cajón del pedido en móvil (en escritorio el panel ya está a la vista) */
+    const sheetMQ = matchMedia('(max-width:999px)');
+    let sheetOpen = false;
+    const openSheet = () => {
+      if (!sheetMQ.matches || sheetOpen) return;
+      sheetOpen = true;
+      cartEl.classList.add('open');
+      if (bdEl) bdEl.classList.add('open');
+      cartEl.setAttribute('role', 'dialog');
+      cartEl.setAttribute('aria-modal', 'true');
+      if (barEl) barEl.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      if (closeEl) closeEl.focus({ preventScroll: true });
+    };
+    const closeSheet = (devolverFoco) => {
+      if (!sheetOpen) return;
+      sheetOpen = false;
+      cartEl.classList.remove('open');
+      if (bdEl) bdEl.classList.remove('open');
+      cartEl.removeAttribute('role');
+      cartEl.removeAttribute('aria-modal');
+      if (barEl) barEl.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (devolverFoco && barEl) barEl.focus({ preventScroll: true });
+    };
+    if (barEl) barEl.addEventListener('click', openSheet);
+    if (closeEl) closeEl.addEventListener('click', () => closeSheet(true));
+    if (bdEl) bdEl.addEventListener('click', () => closeSheet(true));
+    document.addEventListener('keydown', (e) => {
+      if (!sheetOpen) return;
+      if (e.key === 'Escape') { closeSheet(true); return; }
+      if (e.key !== 'Tab') return;
+      // el foco se queda dentro del cajón mientras está abierto
+      const f = $$('button, a[href], select, textarea', cartEl).filter((x) => !x.disabled && x.offsetParent !== null && x.getAttribute('aria-disabled') !== 'true');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    sheetMQ.addEventListener('change', (m) => { if (!m.matches) closeSheet(false); });
+
+    summary();
   });
 
   /* ---------------------------------------------------------------

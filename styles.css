@@ -585,3 +585,106 @@ html:not(.js) .tk-track.rev{animation-direction:reverse}
   .sticker{transform:rotate(-8deg)}
   .cb{display:none}
 }
+
+/* =====================================================================
+   S5b · Menú de pedido (carrito → WhatsApp)
+   Móvil primero: el pedido es un cajón que sube desde abajo (se abre con la barra
+   «N productos · Ver pedido»). En escritorio (≥1000px) es un panel fijo a la derecha.
+   ===================================================================== */
+.mn{position:relative;background:var(--ice);padding:64px 0 140px}
+.mn [hidden]{display:none!important}
+html:not(.js) .mn-tabs,html:not(.js) .mn-cart,html:not(.js) .mn-bar,html:not(.js) .mn-bd{display:none}
+.no-wa .mn-cart,.no-wa .mn-bar,.no-wa .mn-bd{display:none!important}
+
+/* Filtros por tipo */
+.mn-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 26px;padding:4px 20px 8px;-webkit-overflow-scrolling:touch}
+.mn-tabs::-webkit-scrollbar{display:none}
+.mn-tab{flex:none;cursor:pointer;font:800 .85rem/1 var(--ff-b);padding:.85em 1.15em;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);transition:background .3s,color .3s;-webkit-tap-highlight-color:transparent}
+.mn-tab:hover{background:rgba(7,28,77,.08)}
+.mn-tab[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* Lista de productos */
+.mn-grid{display:grid;gap:30px}
+.mn-g{margin-bottom:30px}
+.mn-g:last-child{margin-bottom:0}
+.mn-g>h3{display:flex;align-items:center;gap:10px;font-size:1.02rem;margin-bottom:12px}
+.mn-g>h3::before{content:"";width:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--sea),var(--aqua))}
+.mn-ul{display:grid;gap:10px}
+.mn-i{background:#fff;border:1.5px solid rgba(10,127,224,.14);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color .3s,box-shadow .3s}
+.mn-i.on{border-color:var(--sea);box-shadow:0 12px 28px -16px rgba(10,127,224,.6)}
+.mn-nm{font-weight:800;font-size:.98rem;line-height:1.3}
+.mn-sub{display:block;font-size:.8rem;font-weight:600;opacity:.7}
+.mn-ls{display:grid;gap:8px;flex:none}
+.mn-multi{flex-direction:column;align-items:stretch;gap:6px}
+.mn-multi .mn-ls{gap:0}
+.mn-ln{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mn-multi .mn-ln{padding:7px 0;border-top:1px dashed #CFE4F2}
+.mn-ol{font-weight:700;font-size:.9rem;color:#2F4A78}
+
+/* Botón «+ Agregar» y contador − 2 + */
+.q{display:inline-flex;align-items:center;flex:none}
+.q button{appearance:none;border:0;cursor:pointer;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .2s}
+.q button:active{transform:scale(.92)}
+.q-p{height:42px;min-width:42px;padding:0 15px;border-radius:999px;background:var(--sea);color:#fff;font-size:.85rem;gap:3px}
+.q-p>span:first-child{font-size:1.3rem}
+.q-p:hover{background:var(--ink)}
+.q-m{width:42px;height:42px;border-radius:50%;background:var(--ice);color:var(--ink);font-size:1.4rem}
+.q-m:hover{background:var(--sun)}
+.q-n{min-width:34px;text-align:center;font:800 1rem/1 var(--ff-b)}
+.q:not(.has) .q-m,.q:not(.has) .q-n{display:none}
+.q.has .q-t{display:none}
+.q.has .q-p{padding:0;width:42px}
+
+/* Tu pedido (cajón en móvil) */
+.mn-cart{position:fixed;left:0;right:0;bottom:0;z-index:1300;display:flex;flex-direction:column;max-height:88svh;background:#fff;color:var(--ink);border-radius:26px 26px 0 0;box-shadow:0 -24px 70px -20px rgba(4,22,58,.65);transform:translateY(105%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+.mn-cart.open{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+.mn-cart-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 10px}
+.mn-cart-h h3{display:flex;align-items:center;gap:10px;font-size:1.2rem}
+.mn-cart-h h3:focus{outline:none}
+.mn-cnt{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--sun);font:800 .85rem/1 var(--ff-b)}
+.mn-x{width:42px;height:42px;border:0;border-radius:50%;background:var(--ice);font-size:1.6rem;line-height:1;cursor:pointer;transition:background .25s}
+.mn-x:hover{background:var(--sun)}
+.mn-cart-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 12px}
+.mn-empty{padding:16px 18px;border-radius:16px;background:var(--foam);font-size:.95rem;line-height:1.5}
+.mn-lines{display:grid;margin-bottom:16px}
+.mn-cl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #E2EEF7}
+.mn-cn{display:grid;min-width:0;line-height:1.3}
+.mn-cn b{font-weight:800;font-size:.95rem}
+.mn-cn span{font-size:.82rem;font-weight:700;color:#2F4A78}
+.mn-fields .fld textarea{min-height:76px}
+.mn-cart-f{display:grid;gap:10px;padding:12px 20px max(18px,env(safe-area-inset-bottom));border-top:1px solid #E2EEF7}
+.mn-send{width:100%}
+.mn-send.is-off{opacity:.45;pointer-events:none}
+.mn-clear{justify-self:center;padding:6px 10px;border:0;background:none;cursor:pointer;font:700 .85rem var(--ff-b);color:#2F4A78;text-decoration:underline;text-underline-offset:3px}
+.mn-hint{text-align:center;font-size:.82rem;line-height:1.4;opacity:.75}
+
+/* Barra inferior (solo móvil) y fondo oscuro del cajón */
+.mn-bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1010;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:800 .95rem/1 var(--ff-b);cursor:pointer;box-shadow:0 18px 40px -12px rgba(4,22,58,.7);transform:translateY(160%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;-webkit-tap-highlight-color:transparent}
+html.has-cart .mn-bar{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+.mn-bar-l{display:flex;align-items:center;gap:10px}
+.mn-bar .ic{width:1.35em;height:1.35em;fill:currentColor}
+.mn-bar-go{padding:.85em 1.2em;border-radius:999px;background:var(--sun);color:var(--ink)}
+.mn-bd{position:fixed;inset:0;z-index:1290;background:rgba(4,22,58,.6);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.mn-bd.open{opacity:1;visibility:visible;transition:opacity .35s,visibility 0s}
+
+@media (max-width:999px){
+  /* con la barra visible, el botón verde de WhatsApp sube para no taparse */
+  .wa-float{transition:bottom .5s var(--ease)}
+  html.has-cart .wa-float{bottom:84px}
+}
+@media (min-width:600px){
+  .mn-ul{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1000px){
+  .mn-grid{grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
+  .mn-ul{grid-template-columns:1fr}
+  .mn-cart{position:sticky;top:96px;left:auto;right:auto;bottom:auto;z-index:2;max-height:calc(100svh - 120px);border-radius:26px;border:1px solid rgba(10,127,224,.14);box-shadow:var(--shadow-l);transform:none;visibility:visible;transition:none}
+  .mn-x,.mn-bar,.mn-bd{display:none}
+}
+@media (min-width:1100px){
+  /* deja libre el costado donde vive el profundímetro */
+  .mn .wrap{width:min(1240px,100% - 170px)}
+}
+@media (min-width:1320px){
+  .mn-ul{grid-template-columns:1fr 1fr}
+}
